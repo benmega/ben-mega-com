@@ -17,6 +17,11 @@ A gamified classroom communication platform enabling teachers, parents, and stud
 - **Tech**: Python, Flask, JavaScript, React, Vite, HTML, CSS, SQLAlchemy
 - **Links**: [Live demo](https://blossom.benmega.com/) · [Code](https://github.com/benmega/classroom-chat)
 
+### Mega Chess
+Android app for playing asynchronous international and Chinese chess.
+- **Tech**: Android, Kotlin, SQLite, Python, Flask, SQLAlchemy
+- **Code**: Private repository, available on request
+
 ## Other Projects
 
 ### Local Chat
