@@ -44,3 +44,11 @@ jobs:
             --exclude ".gitignore" \
             --exclude "*.gitkeep" \
             --exclude "README.md"
+
+      # benmega.com and www.benmega.com are served through CloudFront, which
+      # otherwise keeps serving the previous version until its cache expires.
+      - name: Clear CloudFront cache
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id E2S3Q51JFJOYF6 \
+            --paths "/*"

@@ -1283,6 +1283,19 @@ img.tag-icon.invert-img:hover {
   transform: none;
 }
 
+/* On desktop screens tall enough to fit a whole showcase, a scroll that stops
+   near one settles with it centred. Proximity snapping leaves every other
+   scroll position alone, so the skills section and footer scroll freely. */
+@media (min-width: 1024px) and (min-height: 700px) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+
+  .project-card.showcase {
+    scroll-snap-align: center;
+  }
+}
+
 .project-card.showcase.showcase-flip > :first-child {
   order: 2;
 }
