@@ -286,3 +286,107 @@ document.querySelectorAll('[data-open-gallery]').forEach(trigger => {
     trigger.closest('.project-card')?.querySelector('.btn-gallery')?.click();
   });
 });
+
+// --- Showcase centring ---
+// When a scroll comes to rest, the page glides the next showcase in the
+// direction the visitor was scrolling to the centre of the screen, if that
+// showcase's centre is within half a screen height. Against the scroll
+// direction it only corrects an overshoot of up to 80px, so slow,
+// notch-by-notch reading is never pulled back. Desktop screens tall enough to
+// fit a whole showcase only. Any wheel, key, mouse or touch input cancels the
+// glide straight away, and it never starts while the visitor is holding the
+// mouse or a finger down, while a gallery or dialog is open, or when the
+// visitor prefers reduced motion.
+(() => {
+  const showcases = [...document.querySelectorAll('#projects .project-card.showcase')];
+  if (!showcases.length) return;
+
+  const desktop = matchMedia('(min-width: 1024px) and (min-height: 700px)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const lightbox = document.getElementById('lightbox');
+  const AHEAD = 0.5; // reach in the scroll direction, share of the screen height
+  const BEHIND_PX = 80; // reach against it: corrects a small overshoot only
+  const REST_MS = 150; // quiet time that counts as the scroll having stopped
+
+  let restTimer = 0;
+  let frame = 0;
+  let gliding = false;
+  let held = false;
+  let lastY = window.scrollY;
+  let direction = 0; // 1 down, -1 up, from the visitor's last scroll
+
+  const easeInOutCubic = t =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  const cancelGlide = () => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    gliding = false;
+  };
+
+  const glideTo = top => {
+    const from = window.scrollY;
+    const distance = top - from;
+    // Short hops are quick, longer ones take a little more time.
+    const duration = Math.min(750, 400 + Math.abs(distance) * 0.9);
+    const start = performance.now();
+    gliding = true;
+    const step = now => {
+      const t = Math.min(1, (now - start) / duration);
+      window.scrollTo(0, from + distance * easeInOutCubic(t));
+      if (t < 1) frame = requestAnimationFrame(step);
+      else cancelGlide();
+    };
+    frame = requestAnimationFrame(step);
+  };
+
+  const settle = () => {
+    if (gliding || held || !desktop.matches || reducedMotion.matches) return;
+    if (document.querySelector('dialog[open]')) return;
+    if (lightbox && !lightbox.classList.contains('hidden')) return;
+
+    const middle = window.innerHeight / 2;
+    let target = null;
+    for (const card of showcases) {
+      const box = card.getBoundingClientRect();
+      const offset = box.top + box.height / 2 - middle;
+      const ahead = direction === 0 || Math.sign(offset) === direction;
+      const reach = ahead ? window.innerHeight * AHEAD : BEHIND_PX;
+      if (Math.abs(offset) < reach && (target === null || Math.abs(offset) < Math.abs(target))) {
+        target = offset;
+      }
+    }
+    if (target !== null && Math.abs(target) > 2) glideTo(window.scrollY + target);
+  };
+
+  const scheduleSettle = () => {
+    if (gliding) return;
+    clearTimeout(restTimer);
+    restTimer = setTimeout(settle, REST_MS);
+  };
+
+  const interrupt = () => {
+    cancelGlide();
+    clearTimeout(restTimer);
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      const y = window.scrollY;
+      if (!gliding && y !== lastY) direction = Math.sign(y - lastY);
+      lastY = y;
+      scheduleSettle();
+    },
+    { passive: true }
+  );
+  ['wheel', 'keydown'].forEach(type =>
+    window.addEventListener(type, interrupt, { passive: true })
+  );
+  ['mousedown', 'touchstart'].forEach(type =>
+    window.addEventListener(type, () => { held = true; interrupt(); }, { passive: true })
+  );
+  ['mouseup', 'touchend', 'touchcancel'].forEach(type =>
+    window.addEventListener(type, () => { held = false; scheduleSettle(); }, { passive: true })
+  );
+})();
