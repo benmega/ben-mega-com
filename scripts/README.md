@@ -118,25 +118,18 @@ skipped.
   whose list is empty already, like a new card that waits for its first
   screenshots, passes with a warning.
 
-## Auto-Prep screenshots
+## Pop Supply screenshots
 
-The Auto-Prep card reads `assets/auto-prep`. Until the first screenshots
-arrive the folder holds only `.gitkeep`, the list is empty, the updater prints
-a warning for it, and the Screenshots button on the card stays hidden.
+The Pop Supply card reads `assets/pop-supply`: webp screenshots of
+popsupply.com, named in display order. The card's logo sits in
+`assets/pop-supply/brand`, a subfolder, so it stays out of the gallery. It
+is a copy of `src/assets/pop-supply-logo-mark.webp` in the pop-supply
+repository. The home screenshot doubles as the placeholder the live window
+shows until popsupply.com has loaded.
 
-For now the folder is filled by hand:
-
-1. Copy the screenshots into `assets/auto-prep`. Name them in the order they
-   should appear, for example `01_dashboard.png`, `02_question_bank.png`.
-2. Run `node scripts/update-galleries.mjs`.
-3. Commit the images together with the page:
-   `git add assets/auto-prep index.html`.
-
-The auto-prep repository does not have a capture script yet. When it gets
-one, this is all it has to do: write the screenshots into `assets/auto-prep`
-of this repository, remove the ones that are out of date, and run
-`node scripts/update-galleries.mjs` here. It never needs to edit `index.html`
-itself.
+To refresh the gallery, replace the screenshots, run
+`node scripts/update-galleries.mjs`, and commit the images with the page:
+`git add assets/pop-supply index.html`.
 
 ## Tests
 

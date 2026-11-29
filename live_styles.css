@@ -451,23 +451,6 @@ body {
   transform: translateY(-4px);
 }
 
-.project-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  color: #ffc107;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.project-badge .icon {
-  width: 16px;
-  height: 16px;
-}
-
 .project-title-row {
   display: flex;
   margin-bottom: 12px;

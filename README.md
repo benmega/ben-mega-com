@@ -6,15 +6,16 @@
 
 ## Featured Projects
 
+### Pop Supply
+Website for a Denver insulation distributor, in daily use by contractors and crews. Live product catalog, shop-by-job guides, a spray foam calculator and full Spanish translation.
+- **Tech**: React, TypeScript, Vite, Tailwind CSS, Supabase, Bun
+- **Links**: [popsupply.com](https://popsupply.com/)
+- **Code**: Client work, closed source
+
 ### Classroom Chat Platform
 A gamified classroom communication platform enabling teachers, parents, and students to collaborate effectively. Used by 100 users.
 - **Tech**: Python, Flask, JavaScript, React, Vite, HTML, CSS, SQLAlchemy
 - **Links**: [Live demo](https://blossom.benmega.com/) · [Code](https://github.com/benmega/classroom-chat)
-
-### Mega Chess
-Android app for playing asynchronous international and Chinese chess.
-- **Tech**: Android, Kotlin, SQLite, Python, Flask, SQLAlchemy
-- **Code**: Private repository, available on request
 
 ## Other Projects
 

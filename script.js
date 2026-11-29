@@ -245,3 +245,44 @@ window.addEventListener('pageshow', () => {
   arrangeSkills();
   window.addEventListener('resize', arrangeSkills);
 });
+// --- Live windows: popsupply.com and blossom.benmega.com ---
+// Each site loads when its showcase nears the viewport and is drawn at desktop
+// width, scaled to fit its window; a window narrower than 400px shows the
+// site's own mobile layout at full size. popsupply.com gets ?internal=1, the
+// site's own switch that marks the visit as internal traffic in its analytics.
+document.querySelectorAll('.pop-window-view, .live-view').forEach(view => {
+  const frame = view.querySelector('.pop-window-frame, .live-frame');
+  if (!frame) return;
+  const desktopWidth = Number(frame.dataset.width) || 1280;
+
+  const fit = () => {
+    const width = view.clientWidth;
+    const height = view.clientHeight;
+    if (!width || !height) return;
+    const siteWidth = width < 400 ? width : desktopWidth;
+    const scale = width / siteWidth;
+    frame.style.width = `${siteWidth}px`;
+    frame.style.height = `${height / scale}px`;
+    frame.style.transform = `scale(${scale})`;
+  };
+  new ResizeObserver(fit).observe(view);
+  fit();
+
+  frame.addEventListener('load', () => view.classList.add('is-loaded'));
+  new IntersectionObserver(
+    (entries, obs) => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        if (!frame.getAttribute('src')) frame.src = frame.dataset.src;
+        obs.disconnect();
+      }
+    },
+    { rootMargin: '300px' }
+  ).observe(view);
+});
+
+// --- Showcase: a screenshot collage opens its card's gallery ---
+document.querySelectorAll('[data-open-gallery]').forEach(trigger => {
+  trigger.addEventListener('click', () => {
+    trigger.closest('.project-card')?.querySelector('.btn-gallery')?.click();
+  });
+});

@@ -365,6 +365,65 @@ body {
   transform: scale(1.05);
 }
 
+/* Desktop: scale the hero up with the viewport so it fills the screen */
+@media (min-width: 1024px) {
+  .hero {
+    padding: 48px clamp(24px, 4vw, 96px);
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: 1800px;
+    justify-content: center;
+    gap: clamp(48px, 5vw, 96px);
+  }
+
+  .hero-image img {
+    width: clamp(320px, min(26vw, 60vh), 600px);
+    height: clamp(320px, min(26vw, 60vh), 600px);
+    border-width: clamp(4px, 0.35vw, 8px);
+    box-shadow: 0 0 60px rgba(14, 178, 187, 0.3);
+  }
+
+  .hero-text {
+    flex: 0 1 auto;
+  }
+
+  .hero-title {
+    font-size: clamp(64px, 6.5vw, 160px);
+    margin-bottom: clamp(24px, 2vw, 40px);
+  }
+
+  .hero-subtitle {
+    font-size: clamp(32px, 2.8vw, 68px);
+    margin-bottom: clamp(16px, 1.4vw, 28px);
+  }
+
+  .hero-tagline {
+    font-size: clamp(18px, 1.6vw, 32px);
+    margin-bottom: clamp(32px, 2.6vw, 52px);
+  }
+
+  .hero-social {
+    gap: clamp(16px, 1.4vw, 28px);
+    margin-bottom: clamp(32px, 2.6vw, 52px);
+  }
+
+  .hero-social .social-link {
+    padding: clamp(14px, 1.2vw, 24px);
+  }
+
+  .hero-social .icon {
+    width: clamp(24px, 2vw, 42px);
+    height: clamp(24px, 2vw, 42px);
+  }
+
+  .hero-btn {
+    padding: clamp(14px, 1.1vw, 22px) clamp(36px, 3vw, 64px);
+    font-size: clamp(18px, 1.4vw, 28px);
+  }
+}
+
 .scroll-indicator {
   position: absolute;
   bottom: 32px;
@@ -449,23 +508,6 @@ body {
 .project-card:hover {
   border-color: #555;
   transform: translateY(-4px);
-}
-
-.project-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  color: #ffc107;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.project-badge .icon {
-  width: 16px;
-  height: 16px;
 }
 
 .project-title-row {
@@ -1011,4 +1053,654 @@ img.tag-icon.invert-img:hover {
 .animate-visible {
   opacity: 1;
   transform: translate(0, 0) scale(1) !important;
+}
+
+/* --- Pop Supply: client work, shown in its own brand with a live window into the site --- */
+.project-card.pop-card {
+  --pop-navy: #0f1729;
+  --pop-red: #da2b30;
+  --pop-red-dark: #b91f24;
+  --pop-light: #f4f5f6;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: var(--pop-navy);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid rgba(244, 245, 246, 0.12);
+  border-top: 3px solid var(--pop-red);
+  border-radius: 6px;
+  color: var(--pop-light);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  cursor: default;
+}
+
+.project-card.pop-card:hover {
+  border-color: rgba(218, 43, 48, 0.55);
+  border-top-color: var(--pop-red);
+  box-shadow: 0 20px 48px rgba(218, 43, 48, 0.18);
+}
+
+/* Browser window */
+.pop-window {
+  margin: 16px 16px 0;
+  overflow: hidden;
+  border: 1px solid rgba(244, 245, 246, 0.14);
+  border-radius: 8px;
+  background: #0b1120;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.pop-window-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 10px;
+  background: #1b2436;
+  border-bottom: 1px solid rgba(244, 245, 246, 0.08);
+}
+
+.pop-window-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.pop-window-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.pop-window-dots span:nth-child(2) {
+  background: #febc2e;
+}
+
+.pop-window-dots span:nth-child(3) {
+  background: #28c840;
+}
+
+.pop-window-url {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 24px;
+  min-width: 0;
+  border-radius: 6px;
+  background: rgba(244, 245, 246, 0.07);
+  font-size: 12px;
+  color: rgba(244, 245, 246, 0.75);
+}
+
+.pop-window-url .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.pop-window-open {
+  display: flex;
+  color: rgba(244, 245, 246, 0.6);
+  transition: color 0.2s ease;
+}
+
+.pop-window-open:hover,
+.pop-window-open:focus-visible {
+  color: var(--pop-light);
+}
+
+.pop-window-open .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* The page shows the home screenshot until the live site has loaded. */
+.pop-window-view {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--pop-navy) url("assets/pop-supply/01_home.webp") top left /
+    100% auto no-repeat;
+}
+
+.pop-window-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1280px;
+  height: 800px;
+  border: 0;
+  transform-origin: 0 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.pop-window-view.is-loaded .pop-window-frame {
+  opacity: 1;
+}
+
+/* Card text */
+.pop-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 22px 24px 24px;
+}
+
+.project-title.pop-title {
+  margin-bottom: 16px;
+  line-height: 0;
+}
+
+.pop-logo {
+  display: block;
+  height: 36px;
+  width: auto;
+}
+
+.project-desc.pop-desc {
+  color: rgba(244, 245, 246, 0.8);
+}
+
+.btn.pop-btn {
+  padding: 11px 20px;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.btn.pop-btn-primary {
+  background: var(--pop-red);
+  color: #fff;
+}
+
+.btn.pop-btn-primary:hover {
+  background: var(--pop-red-dark);
+  box-shadow: 0 8px 22px rgba(218, 43, 48, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn.pop-btn-primary .icon {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.2s ease;
+}
+
+.btn.pop-btn-primary:hover .icon {
+  transform: translateX(3px);
+}
+
+.btn.pop-btn-outline {
+  background: transparent;
+  border: 1px solid rgba(244, 245, 246, 0.4);
+  color: var(--pop-light);
+}
+
+.btn.pop-btn-outline:hover {
+  background: rgba(244, 245, 246, 0.08);
+  border-color: rgba(244, 245, 246, 0.75);
+}
+
+.btn.pop-btn:focus-visible {
+  outline: 2px solid var(--pop-red);
+  outline-offset: 3px;
+}
+
+.pop-note {
+  margin-top: 14px;
+  font-size: 13px;
+  color: rgba(244, 245, 246, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop-window-frame {
+    transition: none;
+  }
+}
+
+/* --- Showcase layout: every project is a full-width, two-part case study --- */
+.projects-grid {
+  grid-template-columns: 1fr;
+  gap: 40px;
+}
+
+.project-card.showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  padding: 0;
+  height: clamp(580px, 85vh, 860px);
+  cursor: default;
+}
+
+.project-card.showcase.showcase-flip {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+}
+
+/* Large showcases hold still on hover; the live sites inside take the pointer. */
+.project-card.showcase:hover {
+  transform: none;
+}
+
+.project-card.showcase.showcase-flip > :first-child {
+  order: 2;
+}
+
+.showcase-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 40px 44px;
+}
+
+.showcase-text .project-title {
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.15;
+}
+
+.showcase-text .project-logo {
+  width: 64px;
+  height: 64px;
+}
+
+.showcase-text .project-title-row {
+  margin-bottom: 18px;
+  align-items: center;
+}
+
+.showcase-text .project-desc {
+  font-size: 17px;
+  margin-bottom: 22px;
+}
+
+.showcase-text .project-tags {
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.showcase-text .tag-icon {
+  font-size: 28px;
+}
+
+.showcase-text .btn {
+  padding: 12px 22px;
+  font-size: 15px;
+}
+
+.showcase-text .btn:focus-visible,
+.shot-open:focus-visible,
+.show-win-open:focus-visible {
+  outline: 2px solid #0eb2bb;
+  outline-offset: 3px;
+}
+
+/* Pop Supply: window fills the visual column */
+.project-card.pop-card.showcase {
+  border-radius: 8px;
+}
+
+.project-card.pop-card.showcase .pop-window {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 32px 0 32px 32px;
+  border-radius: 10px;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+}
+
+.project-card.pop-card.showcase .pop-window-bar {
+  flex: none;
+  height: 40px;
+}
+
+.project-card.pop-card.showcase .pop-window-view {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.project-card.pop-card.showcase .pop-body {
+  justify-content: center;
+  padding: 40px 44px;
+}
+
+.project-card.pop-card.showcase .pop-logo {
+  height: 52px;
+}
+
+.project-card.pop-card.showcase .project-title.pop-title {
+  margin-bottom: 22px;
+}
+
+.project-card.pop-card.showcase .btn.pop-btn {
+  padding: 13px 22px;
+}
+
+.project-card.pop-card.showcase .pop-note {
+  margin-top: 20px;
+}
+
+/* Visual column for the portfolio-styled cards */
+.showcase-visual {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(14, 178, 187, 0.28), transparent 55%),
+    radial-gradient(circle at 85% 90%, rgba(0, 123, 255, 0.26), transparent 55%),
+    #101417;
+}
+
+.showcase-visual-live {
+  padding: 32px;
+}
+
+.show-win {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: #0b0e10;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.5);
+}
+
+.showcase-visual-live .show-win {
+  flex: 1;
+  min-width: 0;
+}
+
+.show-win-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
+  background: #1d2327;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.show-win-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.show-win-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.show-win-dots span:nth-child(2) {
+  background: #febc2e;
+}
+
+.show-win-dots span:nth-child(3) {
+  background: #28c840;
+}
+
+.show-win-url {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  min-width: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.show-win-open {
+  display: flex;
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.2s ease;
+}
+
+.show-win-open:hover {
+  color: #fff;
+}
+
+.show-win-open .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.show-win-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #3279e8 url("assets/classroom-chat-banner1.png") center / cover no-repeat;
+}
+
+.live-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1100px;
+  height: 800px;
+  border: 0;
+  background: #fff;
+  transform-origin: 0 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.show-win-view.is-loaded .live-frame {
+  opacity: 1;
+}
+
+/* Screenshot collages */
+.shot-open {
+  position: relative;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: zoom-in;
+}
+
+.shot {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  transition: transform 0.4s ease;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shot-back {
+  top: 7%;
+  right: -6%;
+  width: 62%;
+  opacity: 0.85;
+}
+
+.shot-front {
+  left: 6%;
+  bottom: 8%;
+  width: 76%;
+}
+
+.shot-open:hover .shot-front,
+.shot-open:focus-visible .shot-front {
+  transform: translateY(-6px);
+}
+
+.shot-open:hover .shot-back,
+.shot-open:focus-visible .shot-back {
+  transform: translate(6px, 4px);
+}
+
+.shot-game {
+  border: 6px solid #1c1f24;
+  border-radius: 14px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.game-a {
+  top: 7%;
+  left: 5%;
+  width: 66%;
+  z-index: 2;
+}
+
+.game-b {
+  right: 4%;
+  top: 28%;
+  width: 42%;
+  z-index: 3;
+}
+
+.game-c {
+  left: 12%;
+  bottom: 7%;
+  width: 40%;
+  z-index: 1;
+}
+
+.showcase-visual-game {
+  background:
+    radial-gradient(circle at 80% 10%, rgba(180, 80, 255, 0.28), transparent 55%),
+    radial-gradient(circle at 10% 95%, rgba(14, 178, 187, 0.25), transparent 55%),
+    #0d0f14;
+}
+
+.shot-open:hover .game-a,
+.shot-open:focus-visible .game-a {
+  transform: translateY(-6px);
+}
+
+.shot-open:hover .game-b,
+.shot-open:focus-visible .game-b {
+  transform: translate(6px, 4px);
+}
+
+@media (max-width: 1023px) {
+  .project-card.showcase {
+    height: auto;
+    min-height: 520px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+
+  .project-card.showcase.showcase-flip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+
+  .showcase-text,
+  .project-card.pop-card.showcase .pop-body {
+    padding: 28px 26px;
+  }
+
+  .project-card.pop-card.showcase .pop-window {
+    margin: 22px 0 22px 22px;
+  }
+
+  .showcase-visual-live {
+    padding: 22px;
+  }
+}
+
+@media (max-width: 767px) {
+  .projects-grid {
+    gap: 28px;
+  }
+
+  .project-card.showcase,
+  .project-card.showcase.showcase-flip {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .project-card.showcase.showcase-flip > :first-child {
+    order: 0;
+  }
+
+  .showcase-visual {
+    aspect-ratio: 4 / 3;
+  }
+
+  .showcase-visual-live {
+    padding: 16px;
+  }
+
+  .project-card.pop-card.showcase .pop-window {
+    margin: 16px 16px 0;
+  }
+
+  .project-card.pop-card.showcase .pop-window-view {
+    flex: none;
+    aspect-ratio: 1 / 1;
+  }
+
+  .showcase-visual-live {
+    aspect-ratio: 1 / 1;
+  }
+
+  .showcase-text,
+  .project-card.pop-card.showcase .pop-body {
+    padding: 24px 20px 26px;
+  }
+
+  .project-card.pop-card.showcase .pop-logo {
+    height: 40px;
+  }
+}
+
+/* Phones: a tall window shows the live sites' own mobile layout. */
+@media (max-width: 480px) {
+  .project-card.pop-card.showcase .pop-window-view,
+  .showcase-visual-live {
+    aspect-ratio: 3 / 4;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  .showcase-visual {
+    background:
+      radial-gradient(circle at 20% 15%, rgba(14, 178, 187, 0.22), transparent 55%),
+      radial-gradient(circle at 85% 90%, rgba(0, 123, 255, 0.18), transparent 55%),
+      #e8f1f4;
+  }
+
+  .showcase-visual-game {
+    background:
+      radial-gradient(circle at 80% 10%, rgba(180, 80, 255, 0.18), transparent 55%),
+      radial-gradient(circle at 10% 95%, rgba(14, 178, 187, 0.2), transparent 55%),
+      #eceaf3;
+  }
+
+  .show-win {
+    border-color: rgba(0, 0, 0, 0.14);
+    box-shadow: 0 24px 50px rgba(30, 50, 70, 0.28);
+  }
+
+  .shot-game {
+    box-shadow: 0 20px 40px rgba(30, 30, 60, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-frame,
+  .shot {
+    transition: none;
+  }
+
+  .shot-open:hover .shot,
+  .shot-open:focus-visible .shot {
+    transform: none;
+  }
 }
