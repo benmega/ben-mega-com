@@ -174,6 +174,24 @@ described in the [main README](../README.md#deploy).
   whose list is empty already, like a new card that waits for its first
   screenshots, passes with a warning.
 
+## Image sizes
+
+Keep the site's images in WebP. The updater lists whatever it finds, so a PNG
+left next to a WebP copy of itself shows up twice in the gallery.
+
+- Gallery screenshots: at most 1920 pixels on the longer side (phone
+  screenshots stay at their own size), quality 88.
+- Card images: smaller copies in the folder's `thumbs/` subfolder, quality 85,
+  named `<screenshot>-<width>.webp`. `index.html` lists them in each image's
+  `srcset`. When you replace a screenshot that a card shows, remake its copies,
+  and update `width` and `height` on the `<img>` if the shape changed.
+- Logos: 192 pixels wide, quality 90.
+
+With ImageMagick, for one screenshot and one card copy:
+
+    magick shot.png -resize "1920x1920>" -quality 88 shot.webp
+    magick shot.png -resize "640x>" -quality 85 thumbs/shot-640.webp
+
 ## Pop Supply screenshots
 
 The Pop Supply card reads `assets/pop-supply`: webp screenshots of
