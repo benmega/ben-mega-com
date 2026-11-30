@@ -1687,7 +1687,7 @@ img.tag-icon.invert-img:hover {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: #3279e8 url("assets/classroom-chat-banner1.png") center / cover no-repeat;
+  background: #3279e8 url("assets/classroom-chat-banner1.webp") center / cover no-repeat;
 }
 
 .live-frame {
