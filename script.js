@@ -247,9 +247,12 @@ window.addEventListener('pageshow', () => {
 });
 // --- Live windows: popsupply.com and blossom.benmega.com ---
 // Each site loads when its showcase nears the viewport and is drawn at desktop
-// width, scaled to fit its window; a window narrower than 400px shows the
-// site's own mobile layout at full size. popsupply.com gets ?internal=1, the
-// site's own switch that marks the visit as internal traffic in its analytics.
+// width, scaled to fit its window. A narrow window shows the site's own mobile
+// layout at full size instead: under 400px wide, or under 600px on phones and
+// touch screens, where a scaled-down desktop page is too small to read.
+// popsupply.com gets ?internal=1, the site's own switch that marks the visit as
+// internal traffic in its analytics.
+const smallDevice = matchMedia('(max-width: 767px), (pointer: coarse)');
 document.querySelectorAll('.pop-window-view, .live-view').forEach(view => {
   const frame = view.querySelector('.pop-window-frame, .live-frame');
   if (!frame) return;
@@ -259,7 +262,7 @@ document.querySelectorAll('.pop-window-view, .live-view').forEach(view => {
     const width = view.clientWidth;
     const height = view.clientHeight;
     if (!width || !height) return;
-    const siteWidth = width < 400 ? width : desktopWidth;
+    const siteWidth = width < (smallDevice.matches ? 600 : 400) ? width : desktopWidth;
     const scale = width / siteWidth;
     frame.style.width = `${siteWidth}px`;
     frame.style.height = `${height / scale}px`;
@@ -279,6 +282,37 @@ document.querySelectorAll('.pop-window-view, .live-view').forEach(view => {
     { rootMargin: '300px' }
   ).observe(view);
 });
+
+// --- Gallery: swipe to change screenshots ---
+// Outside the pageshow handler so that it is bound once only.
+(() => {
+  const area = document.querySelector('#lightbox .lightbox-img-container');
+  if (!area) return;
+  let start = null;
+
+  area.addEventListener(
+    'touchstart',
+    event => {
+      start = event.touches.length === 1 ? event.touches[0] : null;
+    },
+    { passive: true }
+  );
+
+  area.addEventListener(
+    'touchend',
+    event => {
+      if (!start || event.touches.length) return;
+      const dx = event.changedTouches[0].clientX - start.clientX;
+      const dy = event.changedTouches[0].clientY - start.clientY;
+      start = null;
+      // A pinched-in picture is being moved around, not paged.
+      if ((window.visualViewport?.scale ?? 1) > 1.05) return;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      document.getElementById(dx < 0 ? 'lightboxNext' : 'lightboxPrev')?.click();
+    },
+    { passive: true }
+  );
+})();
 
 // --- Showcase: a screenshot collage opens its card's gallery ---
 document.querySelectorAll('[data-open-gallery]').forEach(trigger => {
