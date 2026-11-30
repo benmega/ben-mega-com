@@ -43,7 +43,9 @@ jobs:
             --exclude "package-lock.json" \
             --exclude ".gitignore" \
             --exclude "*.gitkeep" \
-            --exclude "README.md"
+            --exclude "README.md" \
+            --exclude ".node-version" \
+            --exclude "dist/*"
 
       # benmega.com and www.benmega.com are served through CloudFront, which
       # otherwise keeps serving the previous version until its cache expires.

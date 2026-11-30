@@ -104,7 +104,51 @@ gallery folder while the page has unstaged changes.
   `git add --chmod=+x .githooks/pre-commit`. If a clone still says the hook
   is not executable, run `chmod +x .githooks/pre-commit`.
 
-## Deploy
+## Branches
+
+Work moves in one direction: `working` → `master` → `prod`.
+
+| Branch | Role | Published to |
+| --- | --- | --- |
+| `working` | day-to-day changes | nowhere |
+| `master` | staging | Cloudflare Pages, `*.pages.dev` |
+| `prod` | production | benmega.com (S3 and CloudFront) |
+
+Merge `working` into `master` to put a change on staging. When it looks right
+there, merge `master` into `prod` to publish it. Only a push to `prod`
+deploys benmega.com.
+
+## Staging
+
+Cloudflare Pages builds every push to `master` with its Git integration, so
+GitHub holds no Cloudflare token. Project settings:
+
+| Setting | Value |
+| --- | --- |
+| Production branch | `master` |
+| Automatic preview deployments | none |
+| Framework preset | none |
+| Build command | `node scripts/build-staging.mjs` |
+| Build output directory | `dist` |
+
+"Production branch" is the Pages name for the branch it publishes at the main
+address; here that is the staging site. The Node version comes from
+`.node-version`.
+
+`build-staging.mjs` runs the gallery updater with `--strict`, then copies into
+`dist/` the tracked files that the S3 sync would publish. It reads the
+`--exclude` list from `.github/workflows/deploy.yml`, so a file is left out
+of both sites in one place. Add anything new at the repository root that is not
+part of the site to that list. Files that git does not track are not copied.
+
+The build adds two files that exist on staging only:
+
+- `_headers` sends `X-Robots-Tag: noindex`, which keeps staging out of search
+  engines.
+- `404.html` makes unknown paths answer 404. Without it Pages serves the home
+  page for them.
+
+## Production deploy
 
 The deploy workflow runs `node scripts/update-galleries.mjs --strict` before
 the S3 sync, so the published pages are current even when the hook was
@@ -135,8 +179,9 @@ To refresh the gallery, replace the screenshots, run
 
     node --test scripts/
 
-The self-test works in temporary folders and never touches the site. The
-tests of the git hook build throwaway repositories in the temporary folder
-and are skipped when git is not installed. `scripts/package.json` exists only
-so that this command finds the test file on Node 22 and later. It has no
+The self-tests work in temporary folders and never change the site. The tests
+of the git hook and of the staging build make throwaway repositories in the
+temporary folder and are skipped when git is not installed.
+`scripts/package.json` exists only so that this command finds
+`all-tests.mjs`, which loads the test files, on Node 22 and later. It has no
 dependencies.
