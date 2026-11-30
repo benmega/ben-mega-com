@@ -3,12 +3,19 @@
 ## update-galleries.mjs
 
 Keeps every screenshot gallery on the site in sync with the image files on
-disk. Plain Node, no packages to install.
+disk. Plain Node, no packages to install. The deploy workflow uses Node 24.
 
     node scripts/update-galleries.mjs            # update, one line per gallery
     node scripts/update-galleries.mjs --check    # write nothing, exit 1 if stale
     node scripts/update-galleries.mjs --quiet    # silent unless something changed
     node scripts/update-galleries.mjs --strict   # for the deploy, see below
+
+Two more options: `--list` writes nothing and prints `page`, `folder` and
+`image`, separated by tabs, for every image the galleries list (the git hook
+uses it), and `--root <dir>` works on another site folder instead of the one
+above `scripts/`. `--help` prints the usage. The exit code is 0 when all is
+well, 1 when `--check` finds a stale file and 2 on an error, which includes a
+refusal by `--strict`.
 
 It reads every `*.html` file in the repository root, skipping the `live_*`
 snapshots. For each `.btn-gallery` button that has a `data-gallery-dir`
@@ -68,6 +75,8 @@ folder has a logo:
 
     data-gallery-exclude="logo.*, *-draft.png"
 
+An empty `data-gallery-exclude=""` turns the default exclusions off.
+
 ## Run it on every commit
 
 Enable the versioned hook once per clone:
@@ -99,16 +108,19 @@ gallery folder while the page has unstaged changes.
 
 - The hook never blocks a commit. Without Node it prints a warning and lets
   the commit through.
-- Git on macOS and Linux runs a hook only when the file is executable. A
-  Windows clone does not record that by itself, so the file is added once with
-  `git add --chmod=+x .githooks/pre-commit`. If a clone still says the hook
-  is not executable, run `chmod +x .githooks/pre-commit`.
+- Git on macOS and Linux runs a hook only when the file is executable, and
+  `.githooks/pre-commit` is tracked without that bit (mode 100644). After
+  cloning there, run `chmod +x .githooks/pre-commit`. A Windows clone does not
+  record the bit by itself: `git add --chmod=+x .githooks/pre-commit` stores
+  it in the repository, so later clones get it.
 
 ## Deploy
 
 The deploy workflow runs `node scripts/update-galleries.mjs --strict` before
 the S3 sync, so the published pages are current even when the hook was
-skipped.
+skipped. The workflow, [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml),
+runs on every push to the `prod` branch. The sync and the AWS settings are
+described in the [main README](../README.md#deploy).
 
 - Warnings appear as annotations on the workflow run. The updater prints them
   in that form whenever `GITHUB_ACTIONS` is `true`.
@@ -132,6 +144,8 @@ To refresh the gallery, replace the screenshots, run
 `git add assets/pop-supply index.html`.
 
 ## Tests
+
+Run from the repository root:
 
     node --test scripts/
 
