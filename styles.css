@@ -617,67 +617,172 @@ body {
   object-fit: contain;
 }
 
-/* Skills */
-.skills-svg-container {
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.tech-stack-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-}
-
-.band-bg-1 {
-  fill: #1a1a1a;
-  stroke: #333;
-}
-
-.band-bg-2 {
-  fill: #222;
-  stroke: #333;
-}
-
-.band-inner {
-  width: 100%;
-  height: 100%;
+/* Skills: a cylinder of bands as wide as the project showcases. Each band's
+   chips sit in one row that scrolls sideways once it is wider than the band. */
+.skills-cylinder {
+  --curve: 26px; /* how far each band's lower edge bows out */
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 12px;
+}
+
+.skill-band {
+  position: relative;
+  z-index: calc(10 - var(--band, 0));
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  margin-bottom: calc(var(--curve) * -1);
+  padding: calc(30px + var(--curve)) 48px 30px;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-top: 0;
+  border-radius: 0 0 50% 50% / 0 0 var(--curve) var(--curve);
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
 }
 
+.skill-band:nth-child(even) {
+  background: #222;
+}
+
+.skill-band:first-child {
+  padding-top: 30px;
+  border-top: 1px solid #333;
+  border-radius: 12px 12px 50% 50% / 12px 12px var(--curve) var(--curve);
+}
+
+.skill-band:last-child {
+  margin-bottom: 0;
+}
+
+/* Shade the sides so the bands read as the face of a turning cylinder. */
+.skill-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.32),
+    transparent 16%,
+    transparent 84%,
+    rgba(0, 0, 0, 0.32)
+  );
+  pointer-events: none;
+}
+
+.skill-band .eyebrow {
+  position: relative;
+  z-index: 1;
+}
+
 .eyebrow {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #888;
 }
 
+.band-scroller {
+  --fade-start: 0px;
+  --fade-end: 0px;
+  position: relative;
+  z-index: 1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  border-radius: 10px;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent
+  );
+  transition: scrollbar-color 0.2s;
+}
+
+.band-scroller.fade-start {
+  --fade-start: 64px;
+}
+
+.band-scroller.fade-end {
+  --fade-end: 64px;
+}
+
+.band-scroller.scrollable {
+  cursor: grab;
+}
+
+.band-scroller.dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.band-scroller:hover,
+.band-scroller:focus-visible {
+  scrollbar-color: #555 transparent;
+}
+
+.band-scroller:focus-visible {
+  outline: 2px solid #0eb2bb;
+  outline-offset: 2px;
+}
+
+.band-scroller::-webkit-scrollbar {
+  height: 6px;
+}
+
+.band-scroller::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 3px;
+}
+
+.band-scroller:hover::-webkit-scrollbar-thumb,
+.band-scroller:focus-visible::-webkit-scrollbar-thumb {
+  background: #555;
+}
+
 .chips {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-wrap: nowrap;
+  gap: 12px;
+  width: max-content;
+  padding: 8px 4px 12px;
 }
 
 .chip {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
+  gap: 10px;
+  padding: 12px 20px;
   border: 1px solid #333;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #2a2a2a;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.chip:hover {
+  border-color: #555;
+  background: #303030;
 }
 
 .chip .tag-icon {
-  font-size: 20px;
-  height: 20px;
+  font-size: 26px;
+  height: 26px;
   width: auto;
   margin: 0;
   filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.4));
@@ -689,7 +794,7 @@ body {
 }
 
 .chip span {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   color: #fff;
   white-space: nowrap;
@@ -699,15 +804,57 @@ body {
   filter: invert(1);
 }
 
-@media (prefers-color-scheme: light) {
-  .band-bg-1 {
-    fill: #ffffff;
-    stroke: #e7e7e5;
+@media (max-width: 767px) {
+  .skills-cylinder {
+    --curve: 14px;
   }
 
-  .band-bg-2 {
-    fill: #f5f5f3;
-    stroke: #e7e7e5;
+  .skill-band {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: calc(22px + var(--curve)) 20px 22px;
+  }
+
+  .skill-band:first-child {
+    padding-top: 22px;
+  }
+
+  .chip {
+    padding: 10px 16px;
+  }
+
+  .chip .tag-icon {
+    font-size: 22px;
+    height: 22px;
+  }
+
+  .chip span {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  .skill-band {
+    background: #ffffff;
+    border-color: #e7e7e5;
+  }
+
+  .skill-band:nth-child(even) {
+    background: #f5f5f3;
+  }
+
+  .skill-band:first-child {
+    border-top-color: #e7e7e5;
+  }
+
+  .skill-band::after {
+    background: linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.06),
+      transparent 16%,
+      transparent 84%,
+      rgba(0, 0, 0, 0.06)
+    );
   }
 
   .eyebrow {
@@ -719,12 +866,27 @@ body {
     border: 1px solid #e7e7e5;
   }
 
+  .chip:hover {
+    background: #ffffff;
+    border-color: #cfcfcc;
+  }
+
   .chip span {
     color: #151515;
   }
 
   .chip .tag-icon.invert-img {
     filter: none;
+  }
+
+  .band-scroller:hover,
+  .band-scroller:focus-visible {
+    scrollbar-color: #c4c4c0 transparent;
+  }
+
+  .band-scroller:hover::-webkit-scrollbar-thumb,
+  .band-scroller:focus-visible::-webkit-scrollbar-thumb {
+    background: #c4c4c0;
   }
 }
 
@@ -1285,6 +1447,53 @@ img.tag-icon.invert-img:hover {
 
 .project-card.showcase.showcase-flip > :first-child {
   order: 2;
+}
+
+/* Spotlight (desktop, set by script.js): the showcase in the middle of the
+   screen is full size and bright, the rest shrink and dim with the scroll. */
+.showcase-dim {
+  display: none;
+}
+
+#projects.spotlight .project-card.showcase {
+  transform-origin: 50% 50%;
+  will-change: scale;
+  transition:
+    opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1),
+    transform 0.6s cubic-bezier(0.25, 1, 0.5, 1),
+    border-color 0.5s ease,
+    box-shadow 0.5s ease;
+}
+
+#projects.spotlight .showcase-dim {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border-radius: inherit;
+  background: #0a0a0a;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+#projects.spotlight .project-card.showcase.is-focused {
+  border-color: rgba(14, 178, 187, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(14, 178, 187, 0.25),
+    0 30px 80px -30px rgba(14, 178, 187, 0.45);
+}
+
+#projects.spotlight .project-card.pop-card.showcase.is-focused {
+  border-color: rgba(244, 245, 246, 0.28);
+  border-top-color: var(--pop-red);
+  box-shadow: 0 30px 80px -30px rgba(218, 43, 48, 0.45);
+}
+
+@media (prefers-color-scheme: light) {
+  #projects.spotlight .showcase-dim {
+    background: #f9f9f9;
+  }
 }
 
 .showcase-text {

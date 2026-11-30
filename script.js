@@ -287,106 +287,280 @@ document.querySelectorAll('[data-open-gallery]').forEach(trigger => {
   });
 });
 
-// --- Showcase centring ---
-// When a scroll comes to rest, the page glides the next showcase in the
-// direction the visitor was scrolling to the centre of the screen, if that
-// showcase's centre is within half a screen height. Against the scroll
-// direction it only corrects an overshoot of up to 80px, so slow,
-// notch-by-notch reading is never pulled back. Desktop screens tall enough to
-// fit a whole showcase only. Any wheel, key, mouse or touch input cancels the
-// glide straight away, and it never starts while the visitor is holding the
-// mouse or a finger down, while a gallery or dialog is open, or when the
+// --- Showcase spotlight and centring ---
+// Desktop screens tall enough to fit a whole showcase only, and never when the
 // visitor prefers reduced motion.
+//
+// Spotlight: the showcase nearest the middle of the screen is shown at full
+// size and brightness; the others shrink a little and dim, in step with the
+// scroll, so the page always focuses on one piece.
+//
+// Centring: when the visitor stops scrolling, the page glides on to the next
+// showcase in the direction they were scrolling if its centre is within 80% of
+// a screen height, so one wheel notch is enough to move to the next piece. A
+// small nudge the other way (under 15% of the screen) springs back to the
+// showcase that was centred. The glide is a critically damped spring that
+// picks up the scroll's own speed, so it carries on from the wheel's motion
+// instead of stopping and starting again. Any wheel, key, mouse or touch input
+// cancels the glide straight away, and it never starts while the mouse or a
+// finger is held down or while a gallery or dialog is open.
 (() => {
+  const projects = document.getElementById('projects');
   const showcases = [...document.querySelectorAll('#projects .project-card.showcase')];
-  if (!showcases.length) return;
+  if (!projects || !showcases.length) return;
 
   const desktop = matchMedia('(min-width: 1024px) and (min-height: 700px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const lightbox = document.getElementById('lightbox');
-  const AHEAD = 0.5; // reach in the scroll direction, share of the screen height
-  const BEHIND_PX = 80; // reach against it: corrects a small overshoot only
-  const REST_MS = 150; // quiet time that counts as the scroll having stopped
 
+  const AHEAD = 0.8; // reach in the scroll direction, share of the screen height
+  const BEHIND = 0.15; // reach against it, share of the screen height
+  const REST_MS = 120; // quiet time that counts as a scroll (keys, scrollbar) having stopped
+  const WHEEL_QUIET_MS = 70; // quiet time after the last wheel event before taking over
+  const STIFFNESS = 9; // spring's natural frequency, rad/s: ~0.5s to settle
+  const MIN_SCALE = 0.9; // size of a showcase a full screen away from the middle
+  const MAX_DIM = 0.55; // how dark a showcase a full screen away from the middle gets
+
+  const enabled = () => desktop.matches && !reducedMotion.matches;
+
+  // --- Spotlight ---
+  const dims = showcases.map(card => {
+    const dim = document.createElement('span');
+    dim.className = 'showcase-dim';
+    dim.setAttribute('aria-hidden', 'true');
+    card.appendChild(dim);
+    return dim;
+  });
+
+  let paintFrame = 0;
+  let focused = null;
+
+  const smoothstep = x => {
+    const t = Math.min(1, Math.max(0, x));
+    return t * t * (3 - 2 * t);
+  };
+
+  const paint = () => {
+    paintFrame = 0;
+    const on = enabled();
+    projects.classList.toggle('spotlight', on);
+    if (!on) {
+      showcases.forEach((card, i) => {
+        card.style.scale = '';
+        dims[i].style.opacity = '';
+        card.classList.remove('is-focused');
+      });
+      focused = null;
+      return;
+    }
+    const middle = window.innerHeight / 2;
+    let nearest = null;
+    let nearestDistance = Infinity;
+    showcases.forEach((card, i) => {
+      // Undo the card's own scale, so it does not feed back into itself.
+      const box = card.getBoundingClientRect();
+      const scale = parseFloat(card.style.scale) || 1;
+      const height = box.height / scale;
+      const centre = box.top + box.height / 2;
+      const distance = Math.abs(centre - middle);
+      // 0 when centred, 1 once the card's centre is a card-height away.
+      const away = smoothstep(distance / (height * 0.9));
+      card.style.scale = (1 - (1 - MIN_SCALE) * away).toFixed(4);
+      dims[i].style.opacity = (MAX_DIM * away).toFixed(3);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = card;
+      }
+    });
+    const next = nearestDistance < window.innerHeight * 0.3 ? nearest : null;
+    if (next !== focused) {
+      focused?.classList.remove('is-focused');
+      next?.classList.add('is-focused');
+      focused = next;
+    }
+  };
+
+  const requestPaint = () => {
+    if (!paintFrame) paintFrame = requestAnimationFrame(paint);
+  };
+
+  // --- Centring ---
   let restTimer = 0;
-  let frame = 0;
+  let glideFrame = 0;
   let gliding = false;
   let held = false;
   let lastY = window.scrollY;
   let direction = 0; // 1 down, -1 up, from the visitor's last scroll
+  let wheelPending = false; // a wheel's quiet timer is running
+  const samples = []; // recent [time, scrollY] pairs, for the scroll's speed
 
-  const easeInOutCubic = t =>
-    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const velocity = () => {
+    const now = performance.now();
+    while (samples.length && now - samples[0][0] > 100) samples.shift();
+    if (samples.length < 2) return 0;
+    const [t0, y0] = samples[0];
+    const [t1, y1] = samples[samples.length - 1];
+    if (now - t1 > 60 || t1 === t0) return 0;
+    return ((y1 - y0) / (t1 - t0)) * 1000; // px per second
+  };
 
   const cancelGlide = () => {
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0;
+    if (glideFrame) cancelAnimationFrame(glideFrame);
+    glideFrame = 0;
     gliding = false;
   };
 
-  const glideTo = top => {
+  const glideTo = (top, v0) => {
+    cancelGlide();
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const target = Math.max(0, Math.min(max, top));
     const from = window.scrollY;
-    const distance = top - from;
-    // Short hops are quick, longer ones take a little more time.
-    const duration = Math.min(750, 400 + Math.abs(distance) * 0.9);
+    const d = from - target; // displacement from the target
+    if (Math.abs(d) < 1) return;
+    // Carry the scroll's speed into the glide, but only a little of it when it
+    // heads away from the target, so an overshoot comes back gently.
+    const away = Math.sign(v0) === Math.sign(d);
+    v0 = Math.max(-1, Math.min(1, v0 / (away ? 500 : 3000))) * (away ? 500 : 3000);
+    const w = STIFFNESS;
     const start = performance.now();
+    let expected = from;
     gliding = true;
+
     const step = now => {
-      const t = Math.min(1, (now - start) / duration);
-      window.scrollTo(0, from + distance * easeInOutCubic(t));
-      if (t < 1) frame = requestAnimationFrame(step);
-      else cancelGlide();
+      // A scroll the page did not make (a scrollbar drag, a wheel over an
+      // embedded site) hands control back to the visitor.
+      if (Math.abs(window.scrollY - expected) > 3) {
+        cancelGlide();
+        return;
+      }
+      const t = (now - start) / 1000;
+      const decay = Math.exp(-w * t);
+      const x = (d + (v0 + w * d) * t) * decay;
+      const v = (v0 - w * (v0 + w * d) * t) * decay;
+      if (Math.abs(x) < 0.5 && Math.abs(v) < 20) {
+        window.scrollTo({ top: target, behavior: 'instant' });
+        cancelGlide();
+        return;
+      }
+      expected = Math.round(target + x);
+      window.scrollTo({ top: expected, behavior: 'instant' });
+      expected = window.scrollY;
+      glideFrame = requestAnimationFrame(step);
     };
-    frame = requestAnimationFrame(step);
+    glideFrame = requestAnimationFrame(step);
   };
 
   const settle = () => {
-    if (gliding || held || !desktop.matches || reducedMotion.matches) return;
+    restTimer = 0;
+    wheelPending = false;
+    if (gliding || held || !enabled()) return;
     if (document.querySelector('dialog[open]')) return;
     if (lightbox && !lightbox.classList.contains('hidden')) return;
 
+    const v = velocity();
+    const heading = Math.abs(v) > 30 ? Math.sign(v) : direction;
     const middle = window.innerHeight / 2;
     let target = null;
     for (const card of showcases) {
       const box = card.getBoundingClientRect();
       const offset = box.top + box.height / 2 - middle;
-      const ahead = direction === 0 || Math.sign(offset) === direction;
-      const reach = ahead ? window.innerHeight * AHEAD : BEHIND_PX;
+      const ahead = heading === 0 || Math.sign(offset) === heading;
+      const reach = window.innerHeight * (ahead ? AHEAD : BEHIND);
       if (Math.abs(offset) < reach && (target === null || Math.abs(offset) < Math.abs(target))) {
         target = offset;
       }
     }
-    if (target !== null && Math.abs(target) > 2) glideTo(window.scrollY + target);
+    if (target !== null && Math.abs(target) > 2) glideTo(window.scrollY + target, v);
   };
 
-  const scheduleSettle = () => {
-    if (gliding) return;
+  const scheduleSettle = ms => {
     clearTimeout(restTimer);
-    restTimer = setTimeout(settle, REST_MS);
+    restTimer = setTimeout(settle, ms);
   };
 
   const interrupt = () => {
     cancelGlide();
     clearTimeout(restTimer);
+    restTimer = 0;
+    wheelPending = false;
   };
 
   window.addEventListener(
     'scroll',
     () => {
+      requestPaint();
+      if (gliding) return;
       const y = window.scrollY;
-      if (!gliding && y !== lastY) direction = Math.sign(y - lastY);
+      if (y !== lastY) direction = Math.sign(y - lastY);
       lastY = y;
-      scheduleSettle();
+      samples.push([performance.now(), y]);
+      if (samples.length > 12) samples.shift();
+      // A wheel scroll is picked up by the wheel's timer, mid-motion. Other
+      // scrolls wait for the page to come to rest.
+      if (!wheelPending) scheduleSettle(REST_MS);
     },
     { passive: true }
   );
-  ['wheel', 'keydown'].forEach(type =>
-    window.addEventListener(type, interrupt, { passive: true })
+  window.addEventListener(
+    'wheel',
+    () => {
+      interrupt();
+      wheelPending = true;
+      scheduleSettle(WHEEL_QUIET_MS);
+    },
+    { passive: true }
   );
+  window.addEventListener('keydown', interrupt, { passive: true });
   ['mousedown', 'touchstart'].forEach(type =>
     window.addEventListener(type, () => { held = true; interrupt(); }, { passive: true })
   );
   ['mouseup', 'touchend', 'touchcancel'].forEach(type =>
-    window.addEventListener(type, () => { held = false; scheduleSettle(); }, { passive: true })
+    window.addEventListener(type, () => { held = false; scheduleSettle(REST_MS); }, { passive: true })
   );
+  window.addEventListener('resize', requestPaint, { passive: true });
+  desktop.addEventListener('change', requestPaint);
+  reducedMotion.addEventListener('change', requestPaint);
+  requestPaint();
 })();
+
+// --- Skills bands ---
+// Each band's chips sit in one row that scrolls sideways when it is wider than
+// the band. The edges fade where there is more to see, and a mouse can drag
+// the row as well as scroll it.
+document.querySelectorAll('.band-scroller').forEach(scroller => {
+  const update = () => {
+    const max = scroller.scrollWidth - scroller.clientWidth;
+    scroller.classList.toggle('scrollable', max > 1);
+    scroller.classList.toggle('fade-start', scroller.scrollLeft > 1);
+    scroller.classList.toggle('fade-end', scroller.scrollLeft < max - 1);
+  };
+  scroller.addEventListener('scroll', update, { passive: true });
+  const resizes = new ResizeObserver(update);
+  resizes.observe(scroller);
+  if (scroller.firstElementChild) resizes.observe(scroller.firstElementChild);
+  update();
+
+  let dragStart = null;
+  scroller.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    if (!scroller.classList.contains('scrollable')) return;
+    dragStart = { x: event.clientX, left: scroller.scrollLeft, moved: false };
+  });
+  scroller.addEventListener('pointermove', event => {
+    if (!dragStart) return;
+    const dx = event.clientX - dragStart.x;
+    if (!dragStart.moved && Math.abs(dx) < 4) return;
+    if (!dragStart.moved) {
+      dragStart.moved = true;
+      scroller.setPointerCapture(event.pointerId);
+      scroller.classList.add('dragging');
+    }
+    scroller.scrollLeft = dragStart.left - dx;
+  });
+  const endDrag = () => {
+    dragStart = null;
+    scroller.classList.remove('dragging');
+  };
+  scroller.addEventListener('pointerup', endDrag);
+  scroller.addEventListener('pointercancel', endDrag);
+});
