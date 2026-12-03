@@ -4,6 +4,32 @@
   box-sizing: border-box;
 }
 
+/* Pages: the hero, each project and each skills category is a stop the page
+   snaps to, on phones and desktops alike, so one swipe, wheel notch or arrow
+   key moves one page. A section's title bar (--bar high) stays at the top while
+   its pages go by. --page-h is the screen height with the browser's toolbars
+   shown, so a page never hides under them. */
+:root {
+  --page-h: 100vh;
+  --bar: 56px;
+}
+
+@supports (height: 100svh) {
+  :root {
+    --page-h: 100svh;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --bar: 72px;
+  }
+}
+
+html {
+  scroll-snap-type: y mandatory;
+}
+
 body {
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
@@ -210,13 +236,15 @@ body {
 
 /* Hero */
 .hero {
-  min-height: 100vh;
+  min-height: var(--page-h);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px;
   position: relative;
   animation: fadeIn 0.6s ease;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 @keyframes fadeIn {
@@ -424,6 +452,45 @@ body {
   }
 }
 
+/* Phones: the hero fits one screen, however short the phone. */
+@media (max-width: 767px) {
+  .hero {
+    padding: 24px 20px;
+  }
+
+  .hero-content {
+    gap: clamp(20px, 4svh, 40px);
+  }
+
+  .hero-image img {
+    width: clamp(140px, 30svh, 240px);
+    height: clamp(140px, 30svh, 240px);
+  }
+
+  .hero-title {
+    font-size: clamp(38px, 6svh, 48px);
+    margin-bottom: 12px;
+  }
+
+  .hero-subtitle {
+    font-size: 21px;
+    margin-bottom: 10px;
+  }
+
+  .hero-tagline {
+    font-size: 16px;
+    margin-bottom: clamp(16px, 3svh, 32px);
+  }
+
+  .hero-social {
+    margin-bottom: clamp(16px, 3svh, 32px);
+  }
+
+  .hero-btn {
+    min-height: 48px;
+  }
+}
+
 .scroll-indicator {
   position: absolute;
   bottom: 32px;
@@ -443,9 +510,21 @@ body {
   }
 }
 
+@media (max-height: 700px) {
+  .scroll-indicator {
+    display: none;
+  }
+}
+
 /* Sections */
 .section {
   padding: 128px 24px;
+}
+
+@media (max-width: 767px) {
+  .section {
+    padding: 48px 16px;
+  }
 }
 
 .section-alt {
@@ -457,20 +536,59 @@ body {
   margin: 0 auto;
 }
 
+/* A section's title bar. It runs the full width of the screen and stays at the
+   top while the section's pages go by, with the page number on the right. */
 .section-header {
-  text-align: center;
-  margin-bottom: 48px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--bar);
+  margin: 0 calc(50% - 50vw) 12px;
+  padding: 0 calc(50vw - 50%);
+  background: rgba(10, 10, 10, 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+@media (min-width: 768px) {
+  .section-header {
+    margin-bottom: 20px;
+  }
 }
 
 .section-title {
-  font-size: 40px;
+  font-size: 20px;
   font-weight: 700;
-  margin-bottom: 16px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
 @media (min-width: 768px) {
   .section-title {
-    font-size: 56px;
+    font-size: 28px;
+  }
+}
+
+.page-count {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #777;
+}
+
+.page-count-current {
+  color: #0eb2bb;
+}
+
+@media (min-width: 768px) {
+  .page-count {
+    font-size: 16px;
   }
 }
 
@@ -618,12 +736,105 @@ body {
 }
 
 /* Skills: a cylinder of bands as wide as the project showcases. Each band's
-   chips sit in one row that scrolls sideways once it is wider than the band. */
+   chips sit in one row that scrolls sideways once it is wider than the band
+   (phones wrap them instead).
+
+   The cylinder is one screen (the stage) that holds still while the page
+   scrolls through the track behind it. The track has one snap stop per
+   category, --skill-step apart, so each swipe or wheel notch moves to the next
+   category: script.js lights it up and turns the cylinder to bring it into
+   view when the cylinder is taller than the screen. */
+#skills.section {
+  padding: 0;
+}
+
+.skills-track {
+  position: relative;
+  height: calc(var(--page-h) + (var(--skill-count, 5) - 1) * var(--skill-step, 160px));
+}
+
+.skill-stop {
+  position: absolute;
+  top: calc(var(--i) * var(--skill-step, 160px));
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.skills-stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: var(--page-h);
+  padding: 0 24px 24px;
+}
+
+.skills-stage > .container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.skills-window {
+  --fade-top: 0px;
+  --fade-bottom: 0px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    transparent,
+    #000 var(--fade-top),
+    #000 calc(100% - var(--fade-bottom)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    transparent,
+    #000 var(--fade-top),
+    #000 calc(100% - var(--fade-bottom)),
+    transparent
+  );
+}
+
+.skills-window.fade-top {
+  --fade-top: 40px;
+}
+
+.skills-window.fade-bottom {
+  --fade-bottom: 40px;
+}
+
+@media (max-width: 767px) {
+  .skills-stage {
+    padding: 0 16px 16px;
+  }
+}
+
 .skills-cylinder {
   --curve: 26px; /* how far each band's lower edge bows out */
+  --eyebrow: #888;
   position: relative;
   display: flex;
   flex-direction: column;
+}
+
+.skills-cylinder.is-paged {
+  will-change: transform;
+}
+
+/* The category on the current page is lit; the others fade with distance. */
+.skills-cylinder.is-paged .skill-band > .eyebrow,
+.skills-cylinder.is-paged .skill-band > .band-scroller {
+  opacity: calc(0.45 + 0.55 * var(--focus, 0));
+}
+
+.skills-cylinder.is-paged .skill-band > .eyebrow {
+  color: color-mix(in srgb, #0eb2bb calc(var(--focus, 0) * 100%), var(--eyebrow));
 }
 
 .skill-band {
@@ -811,16 +1022,30 @@ body {
 
   .skill-band {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding: calc(22px + var(--curve)) 20px 22px;
+    gap: 10px;
+    padding: calc(18px + var(--curve)) 18px 18px;
   }
 
   .skill-band:first-child {
-    padding-top: 22px;
+    padding-top: 18px;
+  }
+
+  /* Every chip in view: the row wraps instead of scrolling sideways. */
+  .band-scroller {
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .chips {
+    flex-wrap: wrap;
+    width: auto;
+    gap: 10px;
+    padding: 2px 0 4px;
   }
 
   .chip {
-    padding: 10px 16px;
+    padding: 10px 14px;
   }
 
   .chip .tag-icon {
@@ -861,6 +1086,19 @@ body {
     color: #b3b3ae;
   }
 
+  .skills-cylinder {
+    --eyebrow: #a3a39e;
+  }
+
+  .section-header {
+    background: rgba(249, 249, 249, 0.85);
+    border-bottom-color: rgba(0, 0, 0, 0.07);
+  }
+
+  .page-count {
+    color: #8a8a86;
+  }
+
   .chip {
     background: #ffffff;
     border: 1px solid #e7e7e5;
@@ -894,6 +1132,13 @@ body {
 .footer {
   padding: 48px 24px;
   border-top: 1px solid #2a2a2a;
+  scroll-snap-align: end;
+}
+
+@media (max-width: 767px) {
+  .footer {
+    padding: 32px 16px;
+  }
 }
 
 .footer-content {
@@ -930,7 +1175,7 @@ body {
 }
 
 .footer-link {
-  padding: 8px;
+  padding: 12px;
   color: #999;
   transition: all 0.3s;
   display: flex;
@@ -1041,6 +1286,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Swipes move between screenshots (script.js) instead of scrolling the page. */
+  touch-action: none;
 }
 #lightbox.hidden {
   display: none !important;
@@ -1061,35 +1308,74 @@ body {
 }
 #lightboxHeader {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 12px;
   width: 100%;
   color: white;
-  padding: 10px;
+  padding: 4px 4px 4px 14px;
   background: rgba(0, 0, 0, 0.5);
+}
+#lightboxTitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#lightboxHeader > div {
+  display: flex;
+  flex: none;
+  align-items: center;
 }
 #lightboxClose,
 #lightboxPrev,
 #lightboxNext {
-  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   color: white;
   cursor: pointer;
+  line-height: 1;
+}
+#lightboxClose {
+  width: 44px;
+  height: 44px;
+  background: none;
   font-size: 2rem;
 }
-#lightboxPrev {
-  position: absolute;
-  left: -50px;
-  top: 50%;
-  transform: translateY(-50%);
-}
+#lightboxPrev,
 #lightboxNext {
   position: absolute;
-  right: -50px;
   top: 50%;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  font-size: 1.3rem;
   transform: translateY(-50%);
+  transition: background 0.2s ease;
+}
+#lightboxPrev:hover,
+#lightboxNext:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+#lightboxPrev {
+  left: -64px;
+}
+#lightboxNext {
+  right: -64px;
+}
+#lightboxClose:focus-visible,
+#lightboxPrev:focus-visible,
+#lightboxNext:focus-visible {
+  outline: 2px solid #0eb2bb;
+  outline-offset: 2px;
 }
 .lightbox-counter {
-  margin-right: 15px;
+  margin-right: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .lightbox-img-container {
   position: relative;
@@ -1101,17 +1387,22 @@ body {
 .lightbox-img {
   max-width: 100%;
   max-height: 80vh;
+  max-height: 80svh;
   object-fit: contain;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 @media (max-width: 768px) {
+  #lightboxContent {
+    width: 94vw;
+    max-width: 94vw;
+  }
   #lightboxPrev {
-    left: 10px;
-    text-shadow: 0 0 5px black;
+    left: 6px;
   }
   #lightboxNext {
-    right: 10px;
-    text-shadow: 0 0 5px black;
+    right: 6px;
   }
   .nav {
     display: none !important;
@@ -1189,6 +1480,19 @@ img.tag-icon.invert-img:hover {
   opacity: 1;
 }
 
+/* Touch screens have no hover to bring the colour in, so show it from the start. */
+@media (hover: none) {
+  .project-tags .tag-icon {
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.4));
+  }
+}
+
+@media (hover: none) and (prefers-color-scheme: light) {
+  .project-tags .tag-icon {
+    filter: none;
+  }
+}
+
 /* --- Scroll Animation Enhancements --- */
 .animate-hidden {
   opacity: 0;
@@ -1210,6 +1514,12 @@ img.tag-icon.invert-img:hover {
 
 .animate-hidden.scale-up {
   transform: scale(0.85);
+}
+
+/* A showcase is a page the screen snaps to, and the snap goes by where it is
+   drawn, so it grows into place around its own centre instead of sliding. */
+.project-card.showcase.animate-hidden.slide-up {
+  transform: scale(0.96);
 }
 
 .animate-visible {
@@ -1428,12 +1738,18 @@ img.tag-icon.invert-img:hover {
   gap: 40px;
 }
 
+/* Each showcase is a page: it fills the screen below the title bar and snaps
+   to the middle of that space (scroll-margin-top moves the middle down by the
+   bar's height). */
 .project-card.showcase {
   display: grid;
   grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
   padding: 0;
-  height: clamp(580px, 85vh, 860px);
+  height: clamp(560px, calc(var(--page-h) - var(--bar) - 48px), 860px);
   cursor: default;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  scroll-margin-top: var(--bar);
 }
 
 .project-card.showcase.showcase-flip {
@@ -1707,6 +2023,72 @@ img.tag-icon.invert-img:hover {
   opacity: 1;
 }
 
+/* The live sites take the pointer only after a click, so a wheel or a swipe
+   over them still turns the page (script.js hands it back when the pointer
+   leaves). On touch screens a tap opens the site in a new tab instead. */
+.pop-window-frame,
+.live-frame {
+  pointer-events: none;
+}
+
+.pop-window-view,
+.live-view {
+  cursor: pointer;
+}
+
+.pop-window-view.is-interactive,
+.live-view.is-interactive {
+  cursor: auto;
+}
+
+.pop-window-view.is-interactive .pop-window-frame,
+.live-view.is-interactive .live-frame {
+  pointer-events: auto;
+}
+
+.pop-window-view::after,
+.live-view::after {
+  content: "Click to try the live site";
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 2;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.82);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.pop-window-view:hover::after,
+.live-view:hover::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.pop-window-view.is-interactive::after,
+.live-view.is-interactive::after {
+  opacity: 0;
+}
+
+@media (hover: none) {
+  .pop-window-view::after,
+  .live-view::after {
+    content: "Tap to open the site \2197";
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
 /* Screenshot collages */
 .shot-open {
   position: relative;
@@ -1865,7 +2247,7 @@ img.tag-icon.invert-img:hover {
 @media (max-width: 1023px) {
   .project-card.showcase {
     height: auto;
-    min-height: 520px;
+    min-height: clamp(480px, calc(var(--page-h) - var(--bar) - 48px), 760px);
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   }
 
@@ -1887,57 +2269,91 @@ img.tag-icon.invert-img:hover {
   }
 }
 
+/* Phones: a showcase is one screen. The text takes the room it needs and the
+   picture fills the rest, so a taller phone gets a bigger picture. A phone too
+   short for both lets the card run taller than the screen. */
 @media (max-width: 767px) {
   .projects-grid {
-    gap: 28px;
+    gap: 24px;
   }
 
   .project-card.showcase,
   .project-card.showcase.showcase-flip {
     grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
+    grid-template-rows: minmax(150px, 1fr) auto;
+    height: auto;
+    min-height: calc(var(--page-h) - var(--bar) - 24px);
   }
 
   .project-card.showcase.showcase-flip > :first-child {
     order: 0;
   }
 
-  .showcase-visual {
-    aspect-ratio: 4 / 3;
-  }
-
   .showcase-visual-live {
-    padding: 16px;
+    padding: 12px;
   }
 
   .project-card.pop-card.showcase .pop-window {
-    margin: 16px 16px 0;
-  }
-
-  .project-card.pop-card.showcase .pop-window-view {
-    flex: none;
-    aspect-ratio: 1 / 1;
-  }
-
-  .showcase-visual-live {
-    aspect-ratio: 1 / 1;
+    margin: 12px 12px 0;
   }
 
   .showcase-text,
   .project-card.pop-card.showcase .pop-body {
-    padding: 24px 20px 26px;
+    padding: 18px 18px 20px;
+  }
+
+  .showcase-text .project-title-row {
+    margin-bottom: 10px;
+  }
+
+  .showcase-text .project-title {
+    font-size: 24px;
+  }
+
+  .showcase-text .project-logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .showcase-text .project-desc,
+  .project-card.pop-card.showcase .pop-desc {
+    font-size: 15px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+
+  .showcase-text .project-tags,
+  .project-card.pop-card.showcase .project-tags {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .showcase-text .tag-icon,
+  .project-card.pop-card.showcase .tag-icon {
+    font-size: 24px;
+    height: 24px;
+  }
+
+  .project-links {
+    gap: 10px;
+  }
+
+  .showcase-text .btn,
+  .project-card.pop-card.showcase .btn.pop-btn {
+    min-height: 44px;
+    padding: 10px 16px;
   }
 
   .project-card.pop-card.showcase .pop-logo {
-    height: 40px;
+    height: 34px;
   }
-}
 
-/* Phones: a tall window shows the live sites' own mobile layout. */
-@media (max-width: 480px) {
-  .project-card.pop-card.showcase .pop-window-view,
-  .showcase-visual-live {
-    aspect-ratio: 3 / 4;
+  .project-card.pop-card.showcase .project-title.pop-title {
+    margin-bottom: 12px;
+  }
+
+  .project-card.pop-card.showcase .pop-note {
+    margin-top: 10px;
   }
 }
 

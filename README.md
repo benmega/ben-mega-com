@@ -65,7 +65,7 @@ The source of the portfolio site. It is a static site in plain HTML, CSS and Jav
 ### Layout
 
 - `index.html`: the whole page. Hero, project cards, skills, footer, the screenshot lightbox and the "Request Access" dialog that the private-repository buttons open.
-- `styles.css`, `script.js`: styling, and the behaviour of the floating Classroom Chat owl, the scroll animations, smooth scrolling and the screenshot lightbox.
+- `styles.css`, `script.js`: styling, and the behaviour of the floating Classroom Chat owl, the scroll animations, the screenshot lightbox (swipe and arrow keys move between screenshots) and the pages. The page snaps to the hero, each project and each skills category, on phones and desktops alike, so one swipe, wheel notch or arrow key moves one page. Each section's title bar stays at the top with the page number, and the skills cylinder holds still while each category lights up in turn.
 - `assets/`: profile photo, project logos and one screenshot folder per project (for example `assets/mega-chess` and `assets/auto-prep`).
 - `scripts/`: the gallery updater and its tests. See [scripts/README.md](scripts/README.md).
 - `.githooks/pre-commit`: optional hook that runs the gallery updater before each commit. Setup is in [scripts/README.md](scripts/README.md#run-it-on-every-commit).

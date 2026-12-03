@@ -8,7 +8,7 @@
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>Ω</text></svg>"
     />
-    <link rel="stylesheet" href="styles.css?v=2026-11-30b" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-02a" />
     <link
       rel="stylesheet"
       type="text/css"
@@ -55,7 +55,9 @@
             <a
               href="https://github.com/benmega"
               target="_blank"
+              rel="noopener"
               class="social-link"
+              aria-label="GitHub"
             >
               <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
                 <path
@@ -66,7 +68,9 @@
             <a
               href="https://www.linkedin.com/in/benmega/"
               target="_blank"
+              rel="noopener"
               class="social-link"
+              aria-label="LinkedIn"
             >
               <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
                 <path
@@ -76,8 +80,8 @@
             </a>
             <a
               href="mailto:ben@benmega.com"
-              target="_blank"
               class="social-link"
+              aria-label="Email"
             >
               <svg
                 class="icon"
@@ -123,7 +127,10 @@
     <section id="projects" class="section section-alt">
       <div class="container">
         <div class="section-header">
-          <h2 class="section-title animate-hidden slide-left">Featured Projects</h2>
+          <h2 class="section-title">Featured Projects</h2>
+          <p class="page-count" aria-hidden="true">
+            <span class="page-count-current">1</span> / 5
+          </p>
         </div>
         <div class="projects-grid">
           <div class="project-card pop-card showcase animate-hidden slide-up">
@@ -741,198 +748,211 @@
 
     <!-- Skills Section -->
     <section id="skills" class="section">
-      <div class="container">
-        <div class="section-header">
-          <h2 class="section-title animate-hidden slide-left">Skills & Technologies</h2>
-          <p class="section-subtitle animate-hidden slide-right">Tools &amp; frameworks in use</p>
+      <div class="skills-track" style="--skill-count: 5">
+        <div class="skills-stage">
+          <div class="container">
+            <div class="section-header">
+              <h2 class="section-title">Skills &amp; Technologies</h2>
+              <p class="page-count" aria-hidden="true">
+                <span class="page-count-current">1</span> / 5
+              </p>
+            </div>
+            <div class="skills-window">
+              <div class="skills-cylinder">
+                <div class="skill-band" style="--band: 0">
+                  <div class="eyebrow">Frontend</div>
+                  <div class="band-scroller" tabindex="0" aria-label="Frontend skills">
+                    <div class="chips">
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-html5-plain colored tag-icon"
+                      title="HTML"
+                    ></i
+                    ><span>HTML5</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-css3-plain colored tag-icon"
+                      title="CSS"
+                    ></i
+                    ><span>CSS3</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-javascript-plain colored tag-icon"
+                      title="JavaScript"
+                    ></i
+                    ><span>JavaScript</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-react-original colored tag-icon"
+                      title="React"
+                    ></i
+                    ><span>React</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-vite-original colored tag-icon"
+                      title="Vite"
+                    ></i
+                    ><span>Vite</span>
+                  </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="skill-band" style="--band: 1">
+                  <div class="eyebrow">Mobile</div>
+                  <div class="band-scroller" tabindex="0" aria-label="Mobile skills">
+                    <div class="chips">
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-android-plain colored tag-icon"
+                      title="Android"
+                    ></i
+                    ><span>Android</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-kotlin-plain colored tag-icon"
+                      title="Kotlin"
+                    ></i
+                    ><span>Kotlin</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-sqlite-plain colored tag-icon"
+                      title="SQLite"
+                    ></i
+                    ><span>SQLite</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-firebase-plain colored tag-icon"
+                      title="Firebase"
+                    ></i
+                    ><span>Firebase</span>
+                  </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="skill-band" style="--band: 2">
+                  <div class="eyebrow">Backend</div>
+                  <div class="band-scroller" tabindex="0" aria-label="Backend skills">
+                    <div class="chips">
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-python-plain colored tag-icon"
+                      title="Python"
+                    ></i
+                    ><span>Python</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-flask-original colored tag-icon"
+                      title="Flask"
+                    ></i
+                    ><span>Flask</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-sqlalchemy-plain colored tag-icon"
+                      title="SQLAlchemy"
+                    ></i
+                    ><span>SQLAlchemy</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-nginx-original colored tag-icon"
+                      title="Nginx"
+                    ></i
+                    ><span>Nginx</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <img
+                      src="https://cdn.jsdelivr.net/npm/simple-icons@16/icons/gunicorn.svg"
+                      alt="Gunicorn"
+                      class="tag-icon invert-img"
+                    /><span>Gunicorn</span>
+                  </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="skill-band" style="--band: 3">
+                  <div class="eyebrow">AI/ML</div>
+                  <div class="band-scroller" tabindex="0" aria-label="AI/ML skills">
+                    <div class="chips">
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-pytorch-original colored tag-icon"
+                      title="PyTorch"
+                    ></i
+                    ><span>PyTorch</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <img
+                      src="https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg"
+                      alt="OpenAI"
+                      class="tag-icon invert-img"
+                    /><span>OpenAI</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <img
+                      src="https://cdn.jsdelivr.net/npm/simple-icons@16/icons/huggingface.svg"
+                      alt="Hugging Face"
+                      class="tag-icon invert-img"
+                    /><span>Hugging Face</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <img
+                      src="assets/comfyui.webp"
+                      alt="ComfyUI"
+                      class="tag-icon"
+                      width="96"
+                      height="96"
+                      decoding="async"
+                    /><span>ComfyUI</span>
+                  </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="skill-band" style="--band: 4">
+                  <div class="eyebrow">DevOps</div>
+                  <div class="band-scroller" tabindex="0" aria-label="DevOps skills">
+                    <div class="chips">
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-amazonwebservices-plain-wordmark colored tag-icon"
+                      title="AWS"
+                    ></i
+                    ><span>AWS</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-githubactions-plain colored tag-icon"
+                      title="CI/CD"
+                    ></i
+                    ><span>GitHub Actions</span>
+                  </div>
+                  <div class="chip animate-hidden scale-up">
+                    <i
+                      class="devicon-linux-plain colored tag-icon"
+                      title="Linux"
+                    ></i
+                    ><span>Linux</span>
+                  </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="skills-cylinder">
-          <div class="skill-band" style="--band: 0">
-            <div class="eyebrow">Frontend</div>
-            <div class="band-scroller" tabindex="0" aria-label="Frontend skills">
-              <div class="chips">
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-html5-plain colored tag-icon"
-                title="HTML"
-              ></i
-              ><span>HTML5</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-css3-plain colored tag-icon"
-                title="CSS"
-              ></i
-              ><span>CSS3</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-javascript-plain colored tag-icon"
-                title="JavaScript"
-              ></i
-              ><span>JavaScript</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-react-original colored tag-icon"
-                title="React"
-              ></i
-              ><span>React</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-vite-original colored tag-icon"
-                title="Vite"
-              ></i
-              ><span>Vite</span>
-            </div>
-              </div>
-            </div>
-          </div>
-          <div class="skill-band" style="--band: 1">
-            <div class="eyebrow">Mobile</div>
-            <div class="band-scroller" tabindex="0" aria-label="Mobile skills">
-              <div class="chips">
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-android-plain colored tag-icon"
-                title="Android"
-              ></i
-              ><span>Android</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-kotlin-plain colored tag-icon"
-                title="Kotlin"
-              ></i
-              ><span>Kotlin</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-sqlite-plain colored tag-icon"
-                title="SQLite"
-              ></i
-              ><span>SQLite</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-firebase-plain colored tag-icon"
-                title="Firebase"
-              ></i
-              ><span>Firebase</span>
-            </div>
-              </div>
-            </div>
-          </div>
-          <div class="skill-band" style="--band: 2">
-            <div class="eyebrow">Backend</div>
-            <div class="band-scroller" tabindex="0" aria-label="Backend skills">
-              <div class="chips">
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-python-plain colored tag-icon"
-                title="Python"
-              ></i
-              ><span>Python</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-flask-original colored tag-icon"
-                title="Flask"
-              ></i
-              ><span>Flask</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-sqlalchemy-plain colored tag-icon"
-                title="SQLAlchemy"
-              ></i
-              ><span>SQLAlchemy</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-nginx-original colored tag-icon"
-                title="Nginx"
-              ></i
-              ><span>Nginx</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <img
-                src="https://cdn.jsdelivr.net/npm/simple-icons@16/icons/gunicorn.svg"
-                alt="Gunicorn"
-                class="tag-icon invert-img"
-              /><span>Gunicorn</span>
-            </div>
-              </div>
-            </div>
-          </div>
-          <div class="skill-band" style="--band: 3">
-            <div class="eyebrow">AI/ML</div>
-            <div class="band-scroller" tabindex="0" aria-label="AI/ML skills">
-              <div class="chips">
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-pytorch-original colored tag-icon"
-                title="PyTorch"
-              ></i
-              ><span>PyTorch</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <img
-                src="https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg"
-                alt="OpenAI"
-                class="tag-icon invert-img"
-              /><span>OpenAI</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <img
-                src="https://cdn.jsdelivr.net/npm/simple-icons@16/icons/huggingface.svg"
-                alt="Hugging Face"
-                class="tag-icon invert-img"
-              /><span>Hugging Face</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <img
-                src="assets/comfyui.webp"
-                alt="ComfyUI"
-                class="tag-icon"
-                width="96"
-                height="96"
-                decoding="async"
-              /><span>ComfyUI</span>
-            </div>
-              </div>
-            </div>
-          </div>
-          <div class="skill-band" style="--band: 4">
-            <div class="eyebrow">DevOps</div>
-            <div class="band-scroller" tabindex="0" aria-label="DevOps skills">
-              <div class="chips">
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-amazonwebservices-plain-wordmark colored tag-icon"
-                title="AWS"
-              ></i
-              ><span>AWS</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-githubactions-plain colored tag-icon"
-                title="CI/CD"
-              ></i
-              ><span>GitHub Actions</span>
-            </div>
-            <div class="chip animate-hidden scale-up">
-              <i
-                class="devicon-linux-plain colored tag-icon"
-                title="Linux"
-              ></i
-              ><span>Linux</span>
-            </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <span class="skill-stop" style="--i: 0" aria-hidden="true"></span>
+        <span class="skill-stop" style="--i: 1" aria-hidden="true"></span>
+        <span class="skill-stop" style="--i: 2" aria-hidden="true"></span>
+        <span class="skill-stop" style="--i: 3" aria-hidden="true"></span>
+        <span class="skill-stop" style="--i: 4" aria-hidden="true"></span>
       </div>
     </section>
 
@@ -944,7 +964,9 @@
           <a
             href="https://github.com/benmega"
             target="_blank"
+            rel="noopener"
             class="footer-link"
+            aria-label="GitHub"
           >
             <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
               <path
@@ -955,12 +977,28 @@
           <a
             href="https://www.linkedin.com/in/benmega/"
             target="_blank"
+            rel="noopener"
             class="footer-link"
+            aria-label="LinkedIn"
           >
             <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
               <path
                 d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"
               />
+            </svg>
+          </a>
+          <a href="mailto:ben@benmega.com" class="footer-link" aria-label="Email">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+              ></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
             </svg>
           </a>
         </div>
@@ -970,7 +1008,13 @@
       </div>
     </footer>
 
-    <div id="lightbox" class="hidden">
+    <div
+      id="lightbox"
+      class="hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lightboxTitle"
+    >
       <div id="lightboxBackdrop"></div>
       <div id="lightboxContent">
         <div id="lightboxHeader">
@@ -986,7 +1030,7 @@
           <button id="lightboxPrev" aria-label="Previous image">
             &#10094;
           </button>
-          <img id="lightboxImg" src="" class="lightbox-img" />
+          <img id="lightboxImg" src="" alt="" class="lightbox-img" />
           <button id="lightboxNext" aria-label="Next image">&#10095;</button>
         </div>
       </div>
@@ -1014,6 +1058,6 @@
       </div>
     </dialog>
 
-    <script src="script.js?v=2026-11-30a"></script>
+    <script src="script.js?v=2026-12-02a"></script>
   </body>
 </html>
