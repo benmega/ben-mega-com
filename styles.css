@@ -50,6 +50,10 @@ body {
   display: none;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
 /* Floating Classroom Chat Owl */
 .floating-owl {
   position: fixed;
@@ -1415,7 +1419,7 @@ body {
   border-radius: 8px;
   border: none;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  max-width: 400px;
+  max-width: min(400px, calc(100vw - 32px));
   text-align: center;
   margin: auto;
 }
@@ -2080,12 +2084,11 @@ img.tag-icon.invert-img:hover {
   opacity: 0;
 }
 
-@media (hover: none) {
+/* Touch screens and narrow windows get the tap-to-open link instead */
+@media (pointer: coarse), (max-width: 767px) {
   .pop-window-view::after,
   .live-view::after {
-    content: "Tap to open the site \2197";
-    opacity: 1;
-    transform: translate(-50%, 0);
+    display: none;
   }
 }
 
@@ -2357,6 +2360,11 @@ img.tag-icon.invert-img:hover {
   }
 }
 
+/* The tap-to-open cover over a live window; touch screens switch it on. */
+.window-tap {
+  display: none;
+}
+
 @media (prefers-color-scheme: light) {
   .showcase-visual {
     background:
@@ -2413,5 +2421,321 @@ img.tag-icon.invert-img:hover {
   .shot-open:hover .phone-right,
   .shot-open:focus-visible .phone-right {
     transform: translate(20%, -46%) rotate(7deg);
+  }
+}
+
+/* ==========================================================================
+   Phones and tablets. Everything below applies only under 1024px wide or on
+   touch screens, so the desktop layout above is never affected. Order matters:
+   later blocks refine earlier ones.
+   ========================================================================== */
+
+/* Tablets held upright: a centred hero that uses the height */
+@media (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) {
+  .hero-content {
+    flex-direction: column;
+  }
+
+  .hero-text {
+    flex: 0 1 auto;
+    text-align: center;
+  }
+
+  .hero-social {
+    justify-content: center;
+  }
+
+  .hero-image img {
+    width: 320px;
+    height: 320px;
+  }
+}
+
+/* Phones */
+@media (max-width: 767px) {
+  .footer-content {
+    gap: 12px;
+    text-align: center;
+  }
+
+  .footer-left:empty {
+    display: none;
+  }
+
+  .footer-right {
+    font-size: 14px;
+  }
+}
+
+/* Phones held upright: the screenshot windows get slimmer title bars */
+@media (max-width: 599px) {
+  .showcase-visual-collage .show-win-bar {
+    height: 24px;
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .showcase-visual-collage .show-win-dots {
+    gap: 4px;
+  }
+
+  .showcase-visual-collage .show-win-dots span {
+    width: 7px;
+    height: 7px;
+  }
+
+  .showcase-visual-collage .show-win-url {
+    height: 16px;
+    font-size: 11px;
+  }
+
+  .shot-back {
+    top: 6%;
+    width: 68%;
+  }
+
+  .shot-front {
+    left: 5%;
+    bottom: 6%;
+  }
+}
+
+/* Phones held sideways: two columns again, and a hero that fits the height */
+@media (orientation: landscape) and (max-width: 1023px) and (max-height: 500px) {
+  .floating-owl {
+    width: 52px;
+  }
+
+  .hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 16px 24px;
+  }
+
+  .hero-content {
+    flex-direction: row;
+    gap: 32px;
+  }
+
+  .hero-image img {
+    width: min(220px, 30vw);
+    width: min(220px, 56svh, 30vw);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .hero-text {
+    flex: 0 1 auto;
+    text-align: left;
+  }
+
+  .hero-title {
+    font-size: 40px;
+    margin-bottom: 4px;
+  }
+
+  .hero-subtitle {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  .hero-tagline {
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+
+  .hero-social {
+    justify-content: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .scroll-indicator {
+    display: none;
+  }
+
+  /* Each card is still one page, under a slimmer title bar */
+  :root {
+    --bar: 56px;
+  }
+
+  .section-title {
+    font-size: 22px;
+  }
+
+  .project-card.showcase {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    min-height: calc(var(--page-h) - var(--bar) - 16px);
+  }
+
+  .project-card.showcase.showcase-flip {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+
+  .project-card.showcase.showcase-flip > :first-child {
+    order: 2;
+  }
+
+  .showcase-visual,
+  .showcase-visual-live {
+    aspect-ratio: auto;
+  }
+
+  .showcase-visual-live {
+    padding: 16px;
+  }
+
+  .project-card.pop-card.showcase .pop-window {
+    margin: 16px 0 16px 16px;
+  }
+
+  .project-card.pop-card.showcase .pop-window-view {
+    flex: 1;
+    aspect-ratio: auto;
+  }
+
+  .showcase-text,
+  .project-card.pop-card.showcase .pop-body {
+    padding: 20px;
+  }
+
+  .showcase-text .project-title {
+    font-size: 24px;
+  }
+
+  .showcase-text .project-title-row {
+    margin-bottom: 10px;
+  }
+
+  .showcase-text .project-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .showcase-text .project-desc {
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+
+  .showcase-text .project-tags {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .showcase-text .tag-icon {
+    height: 22px;
+    font-size: 22px;
+  }
+
+  /* The Pop Supply card has the most text; keep it within one screen */
+  .project-card.pop-card.showcase .pop-logo {
+    height: 32px;
+  }
+
+  .project-card.pop-card.showcase .project-title.pop-title {
+    margin-bottom: 12px;
+  }
+
+  .project-card.pop-card.showcase .pop-desc {
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+
+  .project-card.pop-card.showcase .btn.pop-btn,
+  .showcase-text .btn {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .project-links {
+    gap: 10px;
+  }
+
+  .project-card.pop-card.showcase .pop-note {
+    margin-top: 12px;
+  }
+}
+
+/* Touch screens and narrow windows */
+@media (pointer: coarse), (max-width: 767px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Finger-sized targets */
+  .hero-btn,
+  .project-links .btn,
+  .access-modal .btn {
+    min-height: 48px;
+  }
+
+  .project-card.pop-card.showcase .pop-window-bar,
+  .showcase-visual-live .show-win-bar {
+    height: 44px;
+  }
+
+  .pop-window-open,
+  .show-win-open {
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 -10px 0 -8px;
+  }
+
+  .footer-link {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* The label sits above the bottom edge, clear of a site's own bottom bar */
+  .window-tap {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px 12px 68px;
+    text-decoration: none;
+  }
+
+  .window-tap span {
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50px;
+    background: rgba(10, 10, 10, 0.85);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Gallery and dialog: the page behind stays put */
+  html:has(#lightbox:not(.hidden)),
+  html:has(.access-modal[open]) {
+    overflow: hidden;
+  }
+
+  #lightbox {
+    overscroll-behavior: contain;
+  }
+}
+
+/* A tap should not leave a button stuck in its hover pose */
+@media (hover: none) {
+  .btn-primary:hover,
+  .btn.pop-btn-primary:hover,
+  .social-link:hover,
+  .hero-btn:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .btn:active,
+  .btn.pop-btn-primary:active,
+  .social-link:active,
+  .hero-btn:active {
+    transform: scale(0.97);
   }
 }

@@ -3,12 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Colours the browser bar on phones to match the page (first match wins) -->
+    <meta
+      name="theme-color"
+      content="#f9f9f9"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta name="theme-color" content="#0a0a0a" />
     <title>Ben Mega - CS Teacher & Full-Stack Developer</title>
     <link
       rel="icon"
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>Ω</text></svg>"
     />
-    <link rel="stylesheet" href="styles.css?v=2026-12-02a" />
+    <link rel="stylesheet" href="styles.css?v=2026-12-03a" />
     <link
       rel="stylesheet"
       type="text/css"
@@ -49,7 +56,9 @@
         </div>
         <div class="hero-text">
           <h1 class="hero-title">Ben Mega</h1>
-          <p class="hero-subtitle">CS Teacher & Full-Stack Developer</p>
+          <p class="hero-subtitle">
+            CS Teacher & <span class="nowrap">Full-Stack</span> Developer
+          </p>
           <p class="hero-tagline">Making programming accessible</p>
           <div class="hero-social">
             <a
@@ -97,6 +106,8 @@
               </svg>
             </a>
           </div>
+          <!-- Each card is one page on every screen, so this lands on the
+               first one. -->
           <button
             class="hero-btn"
             onclick="
@@ -184,6 +195,15 @@
                   data-width="1100"
                   referrerpolicy="strict-origin-when-cross-origin"
                 ></iframe>
+                <a
+                  class="window-tap"
+                  href="https://popsupply.com/"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Tap to open popsupply.com"
+                >
+                  <span>Tap to open</span>
+                </a>
               </div>
             </div>
             <div class="pop-body">
@@ -302,6 +322,15 @@
                     data-width="1100"
                     referrerpolicy="strict-origin-when-cross-origin"
                   ></iframe>
+                  <a
+                    class="window-tap"
+                    href="https://blossom.benmega.com/"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Tap to open blossom.benmega.com"
+                  >
+                    <span>Tap to open</span>
+                  </a>
                 </div>
               </div>
             </div>
@@ -1058,6 +1087,6 @@
       </div>
     </dialog>
 
-    <script src="script.js?v=2026-12-02a"></script>
+    <script src="script.js?v=2026-12-03a"></script>
   </body>
 </html>

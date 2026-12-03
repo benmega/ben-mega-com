@@ -1,3 +1,4 @@
+// Once only: a page restored from the back/forward cache keeps its listeners.
 window.addEventListener('pageshow', () => {
   // --- Floating Classroom Chat Owl Scroll Follow (First 1/10th of Page) ---
   const owl = document.querySelector('.floating-owl');
@@ -229,6 +230,8 @@ window.addEventListener('pageshow', () => {
       const dx = event.clientX - swipeStart.x;
       const dy = event.clientY - swipeStart.y;
       swipeStart = null;
+      // A pinched-in picture is being moved around, not paged.
+      if ((window.visualViewport?.scale ?? 1) > 1.05) return;
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
         swiped = true;
         go(dx < 0 ? 1 : -1);
@@ -290,12 +293,16 @@ window.addEventListener('pageshow', () => {
   // Run on load and resize
   arrangeSkills();
   window.addEventListener('resize', arrangeSkills);
-});
+}, { once: true });
+
 // --- Live windows: popsupply.com and blossom.benmega.com ---
 // Each site loads when its showcase nears the viewport and is drawn at desktop
-// width, scaled to fit its window; a window narrower than 400px shows the
-// site's own mobile layout at full size. popsupply.com gets ?internal=1, the
-// site's own switch that marks the visit as internal traffic in its analytics.
+// width, scaled to fit its window. A narrow window shows the site's own mobile
+// layout at full size instead: under 400px wide, or under 600px on phones and
+// touch screens, where a scaled-down desktop page is too small to read.
+// popsupply.com gets ?internal=1, the site's own switch that marks the visit as
+// internal traffic in its analytics.
+const smallDevice = matchMedia('(max-width: 767px), (pointer: coarse)');
 document.querySelectorAll('.pop-window-view, .live-view').forEach(view => {
   const frame = view.querySelector('.pop-window-frame, .live-frame');
   if (!frame) return;
@@ -305,7 +312,7 @@ document.querySelectorAll('.pop-window-view, .live-view').forEach(view => {
     const width = view.clientWidth;
     const height = view.clientHeight;
     if (!width || !height) return;
-    const siteWidth = width < 400 ? width : desktopWidth;
+    const siteWidth = width < (smallDevice.matches ? 600 : 400) ? width : desktopWidth;
     const scale = width / siteWidth;
     frame.style.width = `${siteWidth}px`;
     frame.style.height = `${height / scale}px`;
@@ -316,15 +323,11 @@ document.querySelectorAll('.pop-window-view, .live-view').forEach(view => {
 
   frame.addEventListener('load', () => view.classList.add('is-loaded'));
 
-  // The site ignores the pointer until it is clicked, so a wheel or a swipe
-  // over it turns the page; it lets go again when the pointer leaves. On a
-  // touch screen a tap opens the site in a new tab instead.
-  const link = view.parentElement.querySelector('.pop-window-open, .show-win-open');
-  view.addEventListener('click', () => {
-    if (matchMedia('(hover: none)').matches) {
-      if (link) window.open(link.href, '_blank', 'noopener');
-      return;
-    }
+  // The site ignores the pointer until it is clicked, so a wheel over it turns
+  // the page; it lets go again when the pointer leaves. Touch screens and
+  // narrow windows show a tap-to-open link over the site instead.
+  view.addEventListener('click', event => {
+    if (event.target.closest('.window-tap')) return;
     view.classList.add('is-interactive');
   });
   view.addEventListener('pointerleave', () => view.classList.remove('is-interactive'));
